@@ -4,17 +4,39 @@ This is a small web app for tracking billable hours from an iPhone home screen. 
 
 It's one Node process using the built-in SQLite, with no npm dependencies, in a single Docker container. It has no login, so only run it on a private network such as your VPN.
 
-## Run it
+## Run it with Portainer
+
+Use either of these options. Both keep the data in a named volume called `timetracker-data` (Portainer adds the stack name to the front). The volume survives stack updates and redeploys. Just don't delete the volume itself.
+
+### Option A: Build from the Git repo (simplest)
+
+1. In Portainer, go to **Stacks**, then **Add stack**, then **Repository**.
+2. Enter the repository URL `https://github.com/Gorbataras/timetracker`, set the reference to `refs/heads/main` and set the compose path to `docker-compose.yml`. If the repo is private, turn on **Authentication** and enter a GitHub personal access token with read access.
+3. Optionally, turn on **GitOps updates** so Portainer pulls and rebuilds when the repo changes.
+4. Click **Deploy the stack**.
+
+Portainer builds the image on your server from the `Dockerfile`.
+
+### Option B: Use the prebuilt image (web editor)
+
+Each push to `main` runs a GitHub Action that publishes `ghcr.io/gorbataras/timetracker:latest` for both amd64 and arm64.
+
+1. The first time, make the package public. On GitHub, go to your profile, then **Packages**, then **timetracker**, then **Package settings**, and set the visibility to **Public**. If you'd rather keep it private, add `ghcr.io` as a registry in Portainer and log in with a personal access token.
+2. Go to **Stacks**, then **Add stack**, then **Web editor**, and paste the contents of [`portainer-stack.yml`](portainer-stack.yml). Then deploy.
+3. To update, open the stack and click **Update the stack** with **Re-pull image** turned on.
+
+### Settings
+
+You can change these in the compose file or in Portainer's stack editor:
+- `ports`: change `3000:3000` to `<your port>:3000`.
+- `TZ`: your time zone, which the CSV dates and times use.
+- `DEFAULT_RATE`: the rate that new projects start with.
+
+### Plain Docker Compose
 
 ```sh
-git clone <this repo> timetracker
-cd timetracker
 docker compose up -d --build
 ```
-
-The app is then available at `http://<server>:3000`. To change the port, edit the `ports` line in `docker-compose.yml`. Set `TZ` in the same file to your time zone, because the CSV dates and times use it.
-
-To update after pulling new code, run `docker compose up -d --build` again. Your data is kept in the `timetracker-data` volume.
 
 ## Add it to the iPhone home screen
 
@@ -34,11 +56,13 @@ Weeks start on Monday.
 
 ## Back up the data
 
-The data is one SQLite file in the Docker volume. To copy it out:
+The data is one SQLite file in the Docker volume. To copy it out, you can use the container console in Portainer or run this from a shell:
 
 ```sh
-docker compose exec timetracker node -e "new (require('node:sqlite').DatabaseSync)('/data/timetracker.db').exec(\"VACUUM INTO '/data/backup.db'\")"
-docker compose cp timetracker:/data/backup.db ./timetracker-backup-$(date +%F).db
+# On the server: find the container's name (Portainer names it like timetracker-timetracker-1)
+docker ps --filter name=timetracker
+docker exec <container> node -e "new (require('node:sqlite').DatabaseSync)('/data/timetracker.db').exec(\"VACUUM INTO '/data/backup.db'\")"
+docker cp <container>:/data/backup.db ./timetracker-backup-$(date +%F).db
 ```
 
 ## Develop

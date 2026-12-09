@@ -1,7 +1,6 @@
 services:
   timetracker:
     build: .
-    container_name: timetracker
     restart: unless-stopped
     ports:
       - "3000:3000"   # change the left side to use another port on your server
