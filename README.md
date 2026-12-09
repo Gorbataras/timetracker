@@ -28,7 +28,7 @@ Each push to `main` runs a GitHub Action that publishes `ghcr.io/gorbataras/time
 ### Settings
 
 You can change these in the compose file or in Portainer's stack editor:
-- `ports`: change `3000:3000` to `<your port>:3000`.
+- `ports`: the host port is 12405 (`12405:3000`); change the left side to use another port.
 - `TZ`: your time zone, which the CSV dates and times use.
 - `DEFAULT_RATE`: the rate that new projects start with.
 
@@ -40,7 +40,7 @@ docker compose up -d --build
 
 ## Add it to the iPhone home screen
 
-1. Connect the iPhone to the VPN and open `http://<server>:3000` in **Safari**.
+1. Connect the iPhone to the VPN and open `http://<server>:12405` in **Safari**.
 2. Tap the Share button, then tap **Add to Home Screen**. It's called "Hours" and has a stopwatch icon.
 3. Open it from the home screen. It runs full-screen like an app.
 
