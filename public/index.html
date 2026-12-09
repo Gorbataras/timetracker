@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Hours">
+  <meta name="theme-color" content="#f6f5f2">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <title>Hours</title>
+</head>
+<body>
+  <main>
+    <!-- Timer -->
+    <section id="view-timer" class="view active">
+      <h1>Timer</h1>
+      <label class="field">
+        <span>Project</span>
+        <select id="timer-project"></select>
+      </label>
+      <div class="segmented" id="timer-label" role="radiogroup" aria-label="Type">
+        <button type="button" data-label="drive">Drive</button>
+        <button type="button" data-label="shoot">Shoot</button>
+        <button type="button" data-label="edit">Edit</button>
+      </div>
+      <div class="clock" id="clock">0:00:00</div>
+      <div class="clock-sub" id="clock-sub">Not running</div>
+      <button type="button" class="big-button start" id="timer-toggle">Start</button>
+      <div class="today" id="today"></div>
+    </section>
+
+    <!-- Entries -->
+    <section id="view-entries" class="view">
+      <h1>Entries</h1>
+      <div class="filters">
+        <label class="field">
+          <span>Project</span>
+          <select id="filter-project"></select>
+        </label>
+        <label class="field">
+          <span>Period</span>
+          <select id="filter-period">
+            <option value="week">This week</option>
+            <option value="lastweek">Last week</option>
+            <option value="month" selected>This month</option>
+            <option value="lastmonth">Last month</option>
+            <option value="all">All time</option>
+            <option value="custom">Custom…</option>
+          </select>
+        </label>
+        <div class="custom-range" id="custom-range" hidden>
+          <label class="field"><span>From</span><input type="date" id="filter-from"></label>
+          <label class="field"><span>To</span><input type="date" id="filter-to"></label>
+        </div>
+      </div>
+      <div class="summary" id="summary"></div>
+      <div class="row-buttons">
+        <button type="button" class="secondary" id="add-entry">+ Add entry</button>
+        <a class="button secondary" id="export-csv" href="#">Download CSV</a>
+      </div>
+      <div id="entry-list"></div>
+    </section>
+
+    <!-- Projects -->
+    <section id="view-projects" class="view">
+      <h1>Projects</h1>
+      <form id="new-project" class="card">
+        <label class="field"><span>New project name</span><input id="new-project-name" required autocomplete="off"></label>
+        <label class="field"><span>Rate ($/hour)</span><input id="new-project-rate" type="number" inputmode="decimal" step="0.01" min="0"></label>
+        <button type="submit">Add project</button>
+      </form>
+      <div id="project-list"></div>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button type="button" data-view="timer" class="active">Timer</button>
+    <button type="button" data-view="entries">Entries</button>
+    <button type="button" data-view="projects">Projects</button>
+  </nav>
+
+  <!-- Entry editor (used after Stop, for edits, and for manual entries) -->
+  <dialog id="entry-dialog">
+    <form method="dialog" id="entry-form">
+      <h2 id="entry-title">Save time</h2>
+      <label class="field"><span>Project</span><select id="entry-project"></select></label>
+      <div class="segmented" id="entry-label" role="radiogroup" aria-label="Type">
+        <button type="button" data-label="drive">Drive</button>
+        <button type="button" data-label="shoot">Shoot</button>
+        <button type="button" data-label="edit">Edit</button>
+      </div>
+      <label class="field"><span>Start</span><input type="datetime-local" id="entry-start" required></label>
+      <label class="field"><span>End</span><input type="datetime-local" id="entry-end" required></label>
+      <div class="duration" id="entry-duration"></div>
+      <label class="field"><span>Note</span><input id="entry-note" autocomplete="off" placeholder="Optional"></label>
+      <p class="error" id="entry-error" hidden></p>
+      <div class="dialog-buttons">
+        <button type="button" class="danger" id="entry-delete">Delete</button>
+        <span class="spacer"></span>
+        <button type="button" class="secondary" id="entry-cancel">Cancel</button>
+        <button type="submit" id="entry-save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Project editor -->
+  <dialog id="project-dialog">
+    <form method="dialog" id="project-form">
+      <h2>Edit project</h2>
+      <label class="field"><span>Name</span><input id="project-name" required autocomplete="off"></label>
+      <label class="field"><span>Rate ($/hour)</span><input id="project-rate" type="number" inputmode="decimal" step="0.01" min="0" required></label>
+      <label class="check"><input type="checkbox" id="project-archived"> Archived (hidden from the timer)</label>
+      <div class="dialog-buttons">
+        <span class="spacer"></span>
+        <button type="button" class="secondary" id="project-cancel">Cancel</button>
+        <button type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

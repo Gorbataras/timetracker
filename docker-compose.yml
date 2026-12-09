@@ -1,0 +1,15 @@
+services:
+  timetracker:
+    build: .
+    container_name: timetracker
+    restart: unless-stopped
+    ports:
+      - "3000:3000"   # change the left side to use another port on your server
+    environment:
+      TZ: America/Los_Angeles   # used for the dates and times in CSV exports
+      DEFAULT_RATE: "35"        # $/hour filled in for new projects
+    volumes:
+      - timetracker-data:/data
+
+volumes:
+  timetracker-data:

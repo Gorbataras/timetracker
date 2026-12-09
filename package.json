@@ -1,0 +1,12 @@
+{
+  "name": "timetracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Simple hours tracker for the iPhone home screen",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=22.13" }
+}
